@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KavachAI — Instant WhatsApp, UPI & Scam Link Detector</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #243049;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --safe: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      display: flex; justify-content: center; padding: 20px 14px;
+    }
+    .container { width: 100%; max-width: 640px; }
+    .badge {
+      display: inline-block; background: rgba(59,130,246,0.15); color: #60a5fa;
+      border: 1px solid rgba(59,130,246,0.3); padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.25; }
+    p.sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; line-height: 1.5; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    textarea {
+      width: 100%; height: 130px; background: #090d16; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-size: 15px; resize: vertical; outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .samples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .sample-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    .sample-btn:hover { background: #334155; }
+    .primary-btn {
+      width: 100%; background: var(--accent); color: white; border: none;
+      border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: 0.2s;
+    }
+    .primary-btn:hover { background: #2563eb; }
+    .result-box { display: none; border-left: 5px solid var(--danger); }
+    .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .verdict { font-size: 20px; font-weight: 800; }
+    .risk-pill {
+      padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    ul.flags { padding-left: 18px; margin: 10px 0 16px; color: #e2e8f0; font-size: 14px; line-height: 1.6; }
+    .wa-btn {
+      display: block; width: 100%; text-align: center; background: #22c55e;
+      color: #052e16; font-weight: 800; text-decoration: none;
+      padding: 13px; border-radius: 10px; font-size: 15px;
+    }
+    .stats {
+      display: flex; justify-content: space-between; font-size: 12px;
+      color: var(--muted); padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">FREE • ZERO LOGIN • INSTANT SECURITY ENGINE</span>
+    <h1>KavachAI Scam & UPI Link Detector</h1>
+    <p class="sub">Paste any suspicious WhatsApp message, SMS, job offer, or payment link below to detect phishing, fake KYC, and UPI fraud in 1 second.</p>
+
+    <div class="card">
+      <textarea id="inputMsg" placeholder="Paste suspicious WhatsApp/SMS message or URL here..."></textarea>
+      <div class="samples">
+        <button class="sample-btn" onclick="loadSample(1)">Test Electricity Scam</button>
+        <button class="sample-btn" onclick="loadSample(2)">Test Fake UPI Cashback</button>
+        <button class="sample-btn" onclick="loadSample(3)">Test Safe Official Link</button>
+      </div>
+      <button class="primary-btn" onclick="analyzeMessage()">Analyze Risk Now</button>
+    </div>
+
+    <div class="card result-box" id="resultBox">
+      <div class="score-header">
+        <div class="verdict" id="verdictText">HIGH SCAM RISK</div>
+        <div class="risk-pill" id="riskScorePill">Risk: 92/100</div>
+      </div>
+      <p id="summaryText" style="font-size:14px; color:#cbd5e1; margin:0 0 10px;"></p>
+      <ul class="flags" id="flagList"></ul>
+      <a class="wa-btn" id="waShareBtn" target="_blank" rel="noopener">Forward Warning to WhatsApp Family Group</a>
+    </div>
+
+    <div class="stats">
+      <span>Engine: Heuristic NLP + Lexical URL Analyzer v1.0</span>
+      <span id="scanCounter">Scans run on device: 1</span>
+    </div>
+  </div>
+
+  <script>
+    let scans = Number(localStorage.getItem("kavach_scans") || 0);
+    document.getElementById("scanCounter").innerText = "Scans run on device: " + scans;
+
+    function loadSample(id) {
+      const box = document.getElementById("inputMsg");
+      if (id === 1) box.value = "Dear Consumer, Your BESCOM electricity power will be disconnected tonight at 9:30 PM because previous bill not updated. Immediately call officer 9876543210 or update at http://bescom-bill-kyc.xyz";
+      if (id === 2) box.value = "Congratulations! You won Rs. 4,999 PhonePe Cashback reward. Click bit.ly/claim-upi-now and enter your UPI PIN to receive money in bank account immediately!";
+      if (id === 3) box.value = "Your SBI statement for December is ready. View securely anytime on the official portal https://onlinesbi.sbi or YONO app.";
+    }
+
+    function analyzeMessage() {
+      const raw = document.getElementById("inputMsg").value.trim();
+      if (!raw) { alert("Please paste a message or link first."); return; }
+
+      scans++;
+      localStorage.setItem("kavach_scans", scans);
+      document.getElementById("scanCounter").innerText = "Scans run on device: " + scans;
+
+      const text = raw.toLowerCase();
+      let score = 0;
+      let flags = [];
+
+      // 1. High-risk financial / UPI PIN triggers
+      if (/upi\s*pin|enter\s*pin|receive\s*money|claim\s*reward|cashback|lottery|won\s*rs|₹\s*\d+/.test(text)) {
+        score += 40;
+        flags.push("Asks to claim money/cashback or enter UPI PIN (you NEVER enter a UPI PIN to receive money).");
+      }
+
+      // 2. Fear / Urgency / Disconnection / KYC block triggers
+      if (/disconnect|tonight|blocked|suspended|kyc|pan\s*card|aadhaar|expired|urgent|immediately|24\s*hours|police|customs|parcel/.test(text)) {
+        score += 30;
+        flags.push("Uses artificial urgency or fear (account block, power disconnection, KYC expiry, or courier arrest).");
+      }
+
+      // 3. Part-time job / task scam triggers
+      if (/part[\s-]*time|work\s*from\s*home|daily\s*earn|telegram|like\s*youtube|prepaid\s*task/.test(text)) {
+        score += 30;
+        flags.push("Matches common Telegram/WhatsApp prepaid task or fake part-time job scam patterns.");
+      }
+
+      // 4. URL Extraction & Lexical Inspection
+      const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+\.(xyz|top|tk|ml|ga|cf|buzz|click|link|info|online|site|club|in\/[^\s]+))/gi;
+      const urls = raw.match(urlRegex) || [];
+
+      const officialDomains = ["onlinesbi.sbi", "sbi.co.in", "hdfcbank.com", "icicibank.com", "axisbank.com", "gov.in", "nic.in", "npci.org.in", "bescom.co.in"];
+
+      urls.forEach(u => {
+        const cleanU = u.toLowerCase();
+        const isOfficial = officialDomains.some(d => cleanU.includes(d));
+
+        if (!isOfficial) {
+          if (/bit\.ly|tinyurl|t\.co|cutt\.ly|rb\.gy|is\.gd/.test(cleanU)) {
+            score += 30;
+            flags.push("Contains a shortened URL (" + u + ") hiding the true destination website.");
+          }
+          if (/\.(xyz|top|tk|ml|ga|cf|buzz|click|site|online|club)/.test(cleanU)) {
+            score += 35;
+            flags.push("Uses a high-risk disposable domain extension (.xyz / .top / .site) never used by real Indian banks or govt agencies.");
+          }
+          if (/(sbi|hdfc|icici|axis|paytm|phonepe|gpay|bescom|kyc|epfo|income|tax|india-post)/.test(cleanU)) {
+            score += 40;
+            flags.push("Spoofs a trusted brand or utility name inside an unofficial domain (" + u + ").");
+          }
+          if (/http:\/\//.test(cleanU)) {
+            score += 15;
+            flags.push("Uses unencrypted HTTP instead of secure HTTPS.");
+          }
+        }
+      });
+
+      // 5. Personal mobile number listed as "customer care"
+      if (/(call|contact|whatsapp|officer|helpline)[^\d]{0,20}(\+91[\s-]?)?[6-9]\d{9}/.test(text)) {
+        score += 25;
+        flags.push("Lists a personal 10-digit mobile number as official customer care (real banks/utilities never use personal mobile numbers).");
+      }
+
+      score = Math.min(100, score);
+
+      const resBox = document.getElementById("resultBox");
+      const verdictEl = document.getElementById("verdictText");
+      const pillEl = document.getElementById("riskScorePill");
+      const sumEl = document.getElementById("summaryText");
+      const listEl = document.getElementById("flagList");
+      const waBtn = document.getElementById("waShareBtn");
+
+      resBox.style.display = "block";
+      listEl.innerHTML = "";
+
+      if (score >= 50) {
+        resBox.style.borderLeftColor = "var(--danger)";
+        verdictEl.style.color = "var(--danger)";
+        verdictEl.innerText = "🚨 DANGER: LIKELY SCAM";
+        pillEl.style.background = "rgba(239,68,68,0.2)";
+        pillEl.style.color = "#fca5a5";
+        sumEl.innerText = "Do NOT click any link, call any number, or enter your UPI PIN. Block and report the sender immediately.";
+      } else if (score >= 20) {
+        resBox.style.borderLeftColor = "var(--warn)";
+        verdictEl.style.color = "var(--warn)";
+        verdictEl.innerText = "⚠️ CAUTION: SUSPICIOUS";
+        pillEl.style.background = "rgba(245,158,11,0.2)";
+        pillEl.style.color = "#fcd34d";
+        sumEl.innerText = "This message contains unverified elements. Verify directly through the official app or website before taking action.";
+      } else {
+        resBox.style.borderLeftColor = "var(--safe)";
+        verdictEl.style.color = "var(--safe)";
+        verdictEl.innerText = "✅ LOW RISK / APPEARS SAFE";
+        pillEl.style.background = "rgba(16,185,129,0.2)";
+        pillEl.style.color = "#6ee7b7";
+        sumEl.innerText = "No common scam or phishing patterns detected, though you should always remain cautious with unknown senders.";
+        if (flags.length === 0) flags.push("No high-risk urgency keywords, fake domains, or UPI PIN traps detected.");
+      }
+
+      pillEl.innerText = "Risk Score: " + score + "/100";
+      flags.forEach(f => {
+        const li = document.createElement("li");
+        li.innerText = f;
+        listEl.appendChild(li);
+      });
+
+      const shareText = encodeURIComponent(
+        "⚠️ *SCAM CHECK ALERT (KavachAI)*\n" +
+        "Risk Score: *" + score + "/100*\n" +
+        "Finding: " + (flags[0] || "Suspicious message detected") + "\n\n" +
+        "Check any suspicious WhatsApp/UPI link free here: " + window.location.href
+      );
+      waBtn.href = "https://whatsapp.com" + shareText;
+    }
+  </script>
+</body>
+</html>
