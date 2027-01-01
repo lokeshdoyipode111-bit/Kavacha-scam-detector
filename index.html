@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="manifest.json" />
+  <title>KavachAI — Scam, QR & UPI Detector</title>
+  <script defer src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --input-bg: #0f172a;
+      --border: #24324d;
+      --primary: #2563eb;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger-bg: #2a121a;
+      --danger-border: #ef4444;
+      --danger-text: #f87171;
+      --warn-bg: #291d0e;
+      --warn-border: #f59e0b;
+      --warn-text: #fbbf24;
+      --safe-bg: #0d281e;
+      --safe-border: #10b981;
+      --safe-text: #34d399;
+      --whatsapp: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px 14px 40px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 540px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .badge { background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); color: #60a5fa; font-size: 10.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; text-transform: uppercase; }
+    .lang-switch { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .lang-btn { background: transparent; border: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 10px; cursor: pointer; }
+    .lang-btn.active { background: var(--primary); color: #fff; }
+    h1 { font-size: 25px; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 16px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .tool-btn { background: var(--input-bg); border: 1px solid var(--border); color: #e2e8f0; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 8px; cursor: pointer; }
+    .tool-btn.qr-btn { border-color: rgba(59, 130, 246, 0.5); background: rgba(37, 99, 235, 0.15); color: #93c5fd; }
+    textarea { width: 100%; min-height: 118px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; line-height: 1.5; padding: 12px; resize: vertical; outline: none; margin-bottom: 14px; }
+    .presets-label { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+    .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .preset-btn { background: var(--input-bg); border: 1px solid var(--border); color: #cbd5e1; font-size: 12px; padding: 7px 11px; border-radius: 8px; cursor: pointer; }
+    .analyze-btn { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .result-card { display: none; border-radius: 14px; padding: 18px; margin-bottom: 16px; border: 1px solid; }
+    .result-card.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+    .result-card.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+    .result-card.safe { background: var(--safe-bg); border-color: var(--safe-border); }
+    .result-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .verdict-title { font-size: 18px; font-weight: 800; }
+    .danger .verdict-title { color: var(--danger-text); }
+    .warning .verdict-title { color: var(--warn-text); }
+    .safe .verdict-title { color: var(--safe-text); }
+    .score-pill { padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .danger .score-pill { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .warning .score-pill { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .safe .score-pill { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .advice-text { font-size: 14px; line-height: 1.5; margin-bottom: 14px; color: #f1f5f9; }
+    .forensics-box { background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; color: #cbd5e1; display: none; word-break: break-all; }
+    .forensics-box code { color: #93c5fd; }
+    .reasons-list { padding-left: 18px; margin-bottom: 16px; }
+    .reasons-list li { font-size: 13.5px; line-height: 1.5; margin-bottom: 8px; color: #e2e8f0; }
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+    .whatsapp-btn { width: 100%; background: var(--whatsapp); color: #052e16; border: none; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .helpline-btn { display: none; width: 100%; background: rgba(239, 68, 68, 0.18); border: 1px solid var(--danger-border); color: #fecaca; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+    .footer-stats { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="badge">Free • Zero Login • Instant Security</div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button>
+        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+      </div>
+    </div>
+
+    <h1 id="ui-title">KavachAI Scam, QR & UPI Detector</h1>
+    <p class="subtitle" id="ui-subtitle">
+      Paste any suspicious WhatsApp message, SMS, UPI link, or scan a QR screenshot below to detect fraud in 1 second.
+    </p>
+
+    <div class="card">
+      <div class="toolbar">
+        <button type="button" class="tool-btn qr-btn" id="qrTriggerBtn">📷 Scan QR Image</button>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none" />
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="tool-btn" id="pasteBtn">📋 Paste</button>
+          <button type="button" class="tool-btn" id="clearBtn">✕ Clear</button>
+        </div>
+      </div>
+
+      <textarea id="msgInput" placeholder="Paste suspicious WhatsApp/SMS message, link, or upload a UPI QR screenshot above..."></textarea>
+
+      <div class="presets-label">Try Quick Scam Tests:</div>
+      <div class="presets">
+        <button type="button" class="preset-btn" data-preset="bescom">⚡ Electricity Scam</button>
+        <button type="button" class="preset-btn" data-preset="upi">💸 Fake UPI Cashback</button>
+        <button type="button" class="preset-btn" data-preset="apk">📦 Fake Challan APK</button>
+        <button type="button" class="preset-btn" data-preset="arrest">🚔 Digital Arrest</button>
+        <button type="button" class="preset-btn" data-preset="safe">✅ Safe Official Link</button>
+      </div>
+
+      <button type="button" class="analyze-btn" id="analyzeBtn">Analyze Risk Now</button>
+    </div>
+
+    <div id="resultCard" class="result-card">
+      <div class="result-header">
+        <div id="verdictTitle" class="verdict-title"></div>
+        <div id="scorePill" class="score-pill"></div>
+      </div>
+      <p id="adviceText" class="advice-text"></p>
+      <div id="forensicsBox" class="forensics-box"></div>
+      <ul id="reasonsList" class="reasons-list"></ul>
+      <div class="action-stack">
+        <button type="button" id="whatsappBtn" class="whatsapp-btn">Forward Warning to WhatsApp Family Group</button>
+        <a id="helplineBtn" class="helpline-btn" href="tel:1930">📞 Already Paid or Clicked? Call 1930 Cyber Helpline</a>
+      </div>
+    </div>
+
+    <div class="footer-stats">
+      <span>Engine: Heuristic NLP + UPI/QR Forensics v4.1</span>
+      <span>Scans on device: <strong id="scanCount">0</strong></span>
+    </div>
+  </div>
+
+  <canvas id="qrCanvas" style="display:none;"></canvas>
+
+  <script>
+    (function() {
+      var currentLang = "en";
+      var lastReportText = "";
+
+      var i18n = {
+        en: {
+          title: "KavachAI Scam, QR & UPI Detector",
+          subtitle: "Paste any suspicious WhatsApp message, SMS, UPI link, or scan a QR screenshot below to detect fraud in 1 second.",
+          analyze: "Analyze Risk Now",
+          dangerTitle: "🚨 DANGER: LIKELY SCAM",
+          dangerAdvice: "Do NOT click any link, scan this QR in a payment app, download any APK, or enter your UPI PIN. Block and report immediately.",
+          warnTitle: "⚠️ CAUTION: SUSPICIOUS MESSAGE",
+          warnAdvice: "Verify independently through the official app or website before taking any action.",
+          safeTitle: "✅ LOW RISK: LOOKS SAFE",
+          safeAdvice: "No obvious scam markers detected, though you should never share OTPs or enter your UPI PIN to receive money.",
+          waBtn: "Forward Warning to WhatsApp Family Group",
+          helpline: "📞 Already Paid or Clicked? Call 1930 Cyber Helpline"
+        },
+        kn: {
+          title: "KavachAI ವಂಚನೆ, QR ಮತ್ತು UPI ಪತ್ತೆಕಾರಕ",
+          subtitle: "ವಂಚನೆಯನ್ನು 1 ಸೆಕೆಂಡಿನಲ್ಲಿ ಪತ್ತೆಹಚ್ಚಲು ಅನುಮಾನಾಸ್ಪದ WhatsApp ಸಂದೇಶ, SMS, UPI ಲಿಂಕ್ ಪೇಸ್ಟ್ ಮಾಡಿ ಅಥವಾ QR ಚಿತ್ರವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
+          analyze: "ಅಪಾಯವನ್ನು ಪರಿಶೀಲಿಸಿ",
+          dangerTitle: "🚨 ಎಚ್ಚರಿಕೆ: ಇದು ವಂಚನೆಯ ಸಂದೇಶ!",
+          dangerAdvice: "ಯಾವುದೇ ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ, QR ಸ್ಕ್ಯಾನ್ ಮಾಡಬೇಡಿ, APK ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಡಿ ಅಥವಾ UPI PIN ಹಾಕಬೇಡಿ. ತಕ್ಷಣ ಬ್ಲಾಕ್ ಮಾಡಿ.",
+          warnTitle: "⚠️ ಎಚ್ಚರಿಕೆ: ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶ",
+          warnAdvice: "ಯಾವುದೇ ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ ಅಥವಾ ಆಪ್ ಮೂಲಕ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+          safeTitle: "✅ ಸುರಕ್ಷಿತವಾಗಿದೆ",
+          safeAdvice: "ಯಾವುದೇ ವಂಚನೆಯ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಆದರೂ OTP ಅಥವಾ UPI PIN ಯಾರಿಗೂ ನೀಡಬೇಡಿ.",
+          waBtn: "WhatsApp ಕುಟುಂಬದ ಗ್ರೂಪ್‌ಗೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ",
+          helpline: "📞 ಹಣ ಕಳೆದುಕೊಂಡಿದ್ದೀರಾ? 1930 ಸೈಬರ್ ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ"
+        },
+        hi: {
+          title: "KavachAI स्कैम, QR और UPI डिटेक्टर",
+          subtitle: "धोखाधड़ी का तुरंत पता लगाने के लिए संदिग्ध WhatsApp संदेश, SMS, UPI लिंक पेस्ट करें या QR स्क्रीनशॉट स्कैन करें।",
+          analyze: "अभी जोखिम जांचें",
+          dangerTitle: "🚨 खतरा: यह एक स्कैम है!",
+          dangerAdvice: "किसी भी लिंक पर क्लिक न करें, QR स्कैन न करें, APK डाउनलोड न करें और न ही UPI PIN डालें। तुरंत ब्लॉक करें।",
+          warnTitle: "⚠️ सावधान: संदिग्ध संदेश",
+          warnAdvice: "कोई भी कदम उठाने से पहले आधिकारिक ऐप या वेबसाइट से खुद जांच लें।",
+          safeTitle: "✅ सुरक्षित: कम जोखिम",
+          safeAdvice: "कोई स्पष्ट स्कैम संकेत नहीं मिला, फिर भी पैसे प्राप्त करने के लिए कभी भी UPI PIN न डालें।",
+          waBtn: "WhatsApp फैमिली ग्रुप में चेतावनी भेजें",
+          helpline: "📞 पैसे कट गए या लिंक दब गया? 1930 साइबर हेल्पलाइन पर कॉल करें"
+        }
+      };
+
+      var presets = {
+        bescom: "Dear Consumer, Your BESCOM electricity power will be disconnected tonight at 9:30 PM because previous bill not updated. Immediately call officer 9876543210 or update at http://bescom-bill-kyc.xyz",
+        upi: "Congratulations! You won Rs 4999 PhonePe Cashback reward. Click to claim directly to your bank account: upi://pay?pa=rewardclaim99@okaxis&pn=Cashback%20Refund&am=4999&cu=INR",
+        apk: "E-Challan Alert: Vehicle KA01AB1234 violated traffic signal. Fine Rs 1000 due today. Download official receipt & pay via RTO-Parivahan-Update.apk before court notice.",
+        arrest: "MUMBAI CUSTOMS / FEDEX ALERT: Your parcel containing illegal items linked to your Aadhaar has been seized. Join Skype verification immediately or face Digital Arrest.",
+        safe: "Your SBI account statement for December has been sent to your registered email. For queries, visit https://onlinesbi.sbi or call 1800 1234."
+      };
+
+      var scans = parseInt(localStorage.getItem("kavach_scans") || "0", 10);
+      document.getElementById("scanCount").textContent = scans;
+
+      function analyzeMessage() {
+        var raw = document.getElementById("msgInput").value.trim();
+        if (!raw) {
+          alert("Please paste a message, link, or upload a QR image first.");
+          return;
+        }
+
+        scans++;
+        localStorage.setItem("kavach_scans", scans);
+        document.getElementById("scanCount").textContent = scans;
+
+        var text = raw.toLowerCase();
+        var score = 0;
+        var reasons = [];
+        var forensics = [];
+        var isQR = raw.indexOf("[QR Decoded Data]:") === 0;
+
+        if (text.indexOf(".apk") !== -1) {
+          score += 85;
+          reasons.push("Urges downloading an Android .APK file — major malware trap used to steal OTPs and banking access.");
+        }
+
+        var upiIndex = text.indexOf("upi://pay?");
+        if (upiIndex !== -1) {
+          var upiStr = raw.slice(upiIndex).split(" ")[0].split("\n")[0];
+          var queryStr = upiStr.split("?")[1] || "";
+          var params = new URLSearchParams(queryStr);
+          var pa = params.get("pa") || "Unknown";
+          var pn = params.get("pn") || "Unknown";
+          var am = params.get("am") || "User Entered";
+
+          forensics.push("<div><strong>UPI Payee ID:</strong> <code>" + pa + "</code></div>");
+          forensics.push("<div><strong>Merchant/Name:</strong> <code>" + pn + "</code> | <strong>Amount:</strong> <code>Rs " + am + "</code></div>");
+
+          if (isQR) {
+            score += 45;
+            reasons.push("Scanning a UPI QR code and entering your UPI PIN ALWAYS sends money FROM your account — never scan a QR to receive money.");
+          }
+          if (text.indexOf("refund") !== -1 || text.indexOf("cashback") !== -1 || text.indexOf("prize") !== -1 || text.indexOf("reward") !== -1 || text.indexOf("winner") !== -1) {
+            score += 80;
+            reasons.push("UPI link/QR claims to offer Cashback or Refund — classic trick to make victims authorize a debit.");
+          }
+          if (pa.indexOf("@ok") !== -1 || pa.indexOf("@ybl") !== -1 || pa.indexOf("@ibl") !== -1 || pa.indexOf("@axl") !== -1 || pa.indexOf("@paytm") !== -1) {
+            score += 35;
+            reasons.push("Uses a personal UPI handle (" + pa + ") rather than a verified corporate merchant account.");
+          }
+        }
+
+        var parts = raw.replace(/\n/g, " ").split(" ");
+        var trusted = ["onlinesbi.sbi", "hdfcbank.com", "icicibank.com", "axisbank.com", "npci.org.in", "gov.in", "nic.in", "bescom.co.in", "parivahan.gov.in"];
+
+        for (var i = 0; i < parts.length; i++) {
+          var w = parts[i].trim();
+          if (w.indexOf("http://") === 0 || w.indexOf("https://") === 0) {
+            forensics.push("<div><strong>Extracted URL:</strong> <code>" + w + "</code></div>");
+            var isSafeDomain = false;
+            for (var j = 0; j < trusted.length; j++) {
+              if (w.toLowerCase().indexOf(trusted[j]) !== -1) isSafeDomain = true;
+            }
+            if (!isSafeDomain) {
+              if (w.indexOf("http://") === 0) {
+                score += 30;
+                reasons.push("Uses unencrypted HTTP instead of secure HTTPS.");
+              }
+              if (w.indexOf(".xyz") !== -1 || w.indexOf(".top") !== -1 || w.indexOf(".site") !== -1 || w.indexOf(".online") !== -1 || w.indexOf(".club") !== -1) {
+                score += 55;
+                reasons.push("Uses a high-risk disposable domain extension (.xyz / .top / .site) never used by real Indian banks or govt portals.");
+              }
+              if (w.indexOf("bit.ly") !== -1 || w.indexOf("tinyurl.com") !== -1 || w.indexOf("cutt.ly") !== -1) {
+                score += 40;
+                reasons.push("Uses a shortened URL to mask the real destination website.");
+              }
+              if (w.indexOf("bescom") !== -1 || w.indexOf("sbi") !== -1 || w.indexOf("kyc") !== -1 || w.indexOf("parivahan") !== -1 || w.indexOf("challan") !== -1) {
+                score += 50;
+                reasons.push("Spoofs a trusted Indian brand or government service inside an unofficial domain.");
+              }
+            }
+          }
+        }
+
+        var urgentWords = ["disconnect", "power cut", "block", "suspend", "expire", "kyc", "arrest", "seized", "customs", "fedex", "cbi", "trai", "court notice", "tonight", "immediately", "2 hours", "24 hours"];
+        for (var u = 0; u < urgentWords.length; u++) {
+          if (text.indexOf(urgentWords[u]) !== -1) {
+            score += 35;
+            reasons.push("Uses artificial urgency or fear (power cut, account block, KYC expiry, or Digital Arrest threat).");
+            break;
+          }
+        }
+
+        if (text.indexOf("call") !== -1 || text.indexOf("officer") !== -1 || text.indexOf("helpline") !== -1) {
+          for (var c = 0; c < parts.length; c++) {
+            var digits = parts[c].replace(/[^0-9]/g, "");
+            if (digits.length === 10 && (digits[0] === "6" || digits[0] === "7" || digits[0] === "8" || digits[0] === "9")) {
+              score += 35;
+              reasons.push("Lists a personal 10-digit mobile number as official customer care (real banks/utilities use toll-free 1800 numbers).");
+              break;
+            }
+          }
+        }
+
+        if (score > 100) score = 100;
+        if (reasons.length === 0) {
+          reasons.push("No suspicious domains, UPI traps, APK files, or urgency triggers were detected.");
+        }
+
+        var card = document.getElementById("resultCard");
+        var titleEl = document.getElementById("verdictTitle");
+        var scoreEl = document.getElementById("scorePill");
+        var adviceEl = document.getElementById("adviceText");
+        var listEl = document.getElementById("reasonsList");
+        var forensicsEl = document.getElementById("forensicsBox");
+        var helplineBtn = document.getElementById("helplineBtn");
+
+        card.className = "result-card";
+        if (score >= 65) {
+          card.classList.add("danger");
+          titleEl.textContent = i18n[currentLang].dangerTitle;
+          adviceEl.textContent = i18n[currentLang].dangerAdvice;
+          helplineBtn.style.display = "block";
+        } else if (score >= 30) {
+          card.classList.add("warning");
+          titleEl.textContent = i18n[currentLang].warnTitle;
+          adviceEl.textContent = i18n[currentLang].warnAdvice;
+          helplineBtn.style.display = "none";
+        } else {
+          card.classList.add("safe");
+          titleEl.textContent = i18n[currentLang].safeTitle;
+          adviceEl.textContent = i18n[currentLang].safeAdvice;
+          helplineBtn.style.display = "none";
+        }
+
+        scoreEl.textContent = "Risk Score: " + score + "/100";
+
+        if (forensics.length > 0) {
+          forensicsEl.innerHTML = forensics.join("");
+          forensicsEl.style.display = "block";
+        } else {
+          forensicsEl.style.display = "none";
+        }
+
+        var htmlList = "";
+        for (var k = 0; k < reasons.length; k++) {
+          htmlList += "<li>" + reasons[k] + "</li>";
+        }
+        listEl.innerHTML = htmlList;
+        card.style.display = "block";
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        lastReportText = "⚠️ *KavachAI Scam Alert* (Risk Score: " + score + "/100)\n\nDo NOT click links, scan QRs, download APKs, or share your UPI PIN/OTP for this message:\n\"" + raw.slice(0, 140) + "\"\n\nChecked via KavachAI"
