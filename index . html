@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KavachAI v6.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0b1120;color:#f8fafc;padding:18px 14px 40px}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.tag{background:#172554;color:#60a5fa;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px}
+.langs{display:flex;background:#131c31;border:1px solid #24324d;border-radius:8px}
+.lbtn{background:none;border:none;color:#94a3b8;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer}
+.lbtn.on{background:#2563eb;color:#fff;border-radius:7px}
+h1{font-size:24px;margin-bottom:8px}
+.sub{color:#94a3b8;font-size:13.5px;line-height:1.4;margin-bottom:16px}
+.box{background:#131c31;border:1px solid #24324d;border-radius:14px;padding:14px;margin-bottom:16px}
+.bar{display:flex;justify-content:space-between;margin-bottom:10px;gap:6px}
+.btn-s{background:#0f172a;border:1px solid #24324d;color:#e2e8f0;font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;cursor:pointer}
+textarea{width:100%;height:115px;background:#0f172a;border:1px solid #24324d;border-radius:10px;color:#fff;font-size:14px;padding:10px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{background:#0f172a;border:1px solid #24324d;color:#cbd5e1;font-size:12px;padding:7px 10px;border-radius:8px;cursor:pointer}
+.go{width:100%;background:#2563eb;color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+.res{display:none;border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid}
+.res.bad{background:#2a121a;border-color:#ef4444}
+.res.mid{background:#291d0e;border-color:#f59e0b}
+.res.ok{background:#0d281e;border-color:#10b981}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.rtitle{font-size:17px;font-weight:800}
+.bad .rtitle{color:#f87171}.mid .rtitle{color:#fbbf24}.ok .rtitle{color:#34d399}
+.pill{background:rgba(255,255,255,0.12);padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.adv{font-size:14px;line-height:1.4;margin-bottom:12px}
+.list{padding-left:18px;margin-bottom:14px;font-size:13.5px;line-height:1.5}
+.list li{margin-bottom:6px}
+.wa{width:100%;background:#22c55e;color:#052e16;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
+.sos{display:none;width:100%;background:#450a0a;border:1px solid #ef4444;color:#fecaca;border-radius:10px;padding:11px;font-size:14px;font-weight:700;text-align:center;text-decoration:none}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="tag">FREE • ZERO LOGIN</span>
+    <div class="langs">
+      <button type="button" class="lbtn on" onclick="setL('en',this)">EN</button>
+      <button type="button" class="lbtn" onclick="setL('kn',this)">ಕನ್ನಡ</button>
+      <button type="button" class="lbtn" onclick="setL('hi',this)">हिंदी</button>
+    </div>
+  </div>
+  <h1 id="t1">KavachAI Scam & UPI Detector</h1>
+  <p class="sub" id="t2">Paste any WhatsApp message, SMS, UPI link, or scan a QR image below.</p>
+  <div class="box">
+    <div class="bar">
+      <button type="button" class="btn-s" onclick="document.getElementById('qf').click()">📷 Scan QR</button>
+      <input type="file" id="qf" accept="image/*" style="display:none" onchange="readQR(event)">
+      <div>
+        <button type="button" class="btn-s" onclick="doPaste()">📋 Paste</button>
+        <button type="button" class="btn-s" onclick="doClear()">✕ Clear</button>
+      </div>
+    </div>
+    <textarea id="inp" placeholder="Paste message or link here..."></textarea>
+    <div class="chips">
+      <button type="button" class="chip" onclick="setP(1)">⚡ Electricity Scam</button>
+      <button type="button" class="chip" onclick="setP(2)">💸 Fake UPI Cashback</button>
+      <button type="button" class="chip" onclick="setP(3)">📦 Fake Challan APK</button>
+      <button type="button" class="chip" onclick="setP(4)">✅ Safe Bank Link</button>
+    </div>
+    <button type="button" class="go" id="t3" onclick="runCheck()">Analyze Risk Now</button>
+  </div>
+  <div id="rc" class="res">
+    <div class="rhead">
+      <div id="rt" class="rtitle"></div>
+      <div id="rp" class="pill"></div>
+    </div>
+    <p id="ra" class="adv"></p>
+    <ul id="rl" class="list"></ul>
+    <button type="button" class="wa" id="t4" onclick="goWA()">Forward Warning on WhatsApp</button>
+    <a id="sos" class="sos" href="tel:1930">📞 Call 1930 Cyber Helpline</a>
+  </div>
+  <div class="foot">
+    <span>KavachAI Engine v6.0</span>
+    <span>Scans: <b id="sc">0</b></span>
+  </div>
+</div>
+<canvas id="cv" style="display:none"></canvas>
+<script src="https://jsdelivr.net"></script>
+<script>
+var L='en',rep='',cnt=Number(localStorage.getItem('ks')||0);
+document.getElementById('sc').textContent=cnt;
+var TX={
+en:{t1:'KavachAI Scam & UPI Detector',t2:'Paste any WhatsApp message, SMS, UPI link, or scan a QR image below.',t3:'Analyze Risk Now',t4:'Forward Warning on WhatsApp',bad:'🚨 DANGER: LIKELY SCAM',bada:'Do NOT click links, download APKs, or enter UPI PIN. Block immediately.',mid:'⚠️ CAUTION: SUSPICIOUS',mida:'Verify on official website/app before acting.',ok:'✅ LOW RISK: LOOKS SAFE',oka:'No scam signs found. Never share OTP or UPI PIN.'},
+kn:{t1:'KavachAI ವಂಚನೆ ಪತ್ತೆಕಾರಕ',t2:'ಅನುಮಾನಾಸ್ಪದ WhatsApp ಸಂದೇಶ, SMS ಅಥವಾ UPI ಲಿಂಕ್ ಪೇಸ್ಟ್ ಮಾಡಿ.',t3:'ಅಪಾಯವನ್ನು ಪರಿಶೀಲಿಸಿ',t4:'WhatsApp ನಲ್ಲಿ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ',bad:'🚨 ಎಚ್ಚರಿಕೆ: ವಂಚನೆಯ ಸಂದೇಶ!',bada:'ಯಾವುದೇ ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ ಅಥವಾ UPI PIN ಹಾಕಬೇಡಿ.',mid:'⚠️ ಎಚ್ಚರಿಕೆ: ಅನುಮಾನಾಸ್ಪದ',mida:'ಅಧಿಕೃತ ಆಪ್ ಮೂಲಕ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.',ok:'✅ ಸುರಕ್ಷಿತವಾಗಿದೆ',oka:'ವಂಚನೆಯ ಲಕ್ಷಣಗಳಿಲ್ಲ. OTP ಯಾರಿಗೂ ನೀಡಬೇಡಿ.'},
+hi:{t1:'KavachAI स्कैम डिटेक्टर',t2:'संदिग्ध WhatsApp संदेश, SMS या UPI लिंक नीचे पेस्ट करें।',t3:'अभी जोखिम जांचें',t4:'WhatsApp पर चेतावनी भेजें',bad:'🚨 खतरा: यह स्कैम है!',bada:'किसी लिंक पर क्लिक न करें और UPI PIN न डालें।',mid:'⚠️ सावधान: संदिग्ध संदेश',mida:'आधिकारिक वेबसाइट से खुद जांच लें।',ok:'✅ सुरक्षित: कम जोखिम',oka:'कोई स्कैम संकेत नहीं मिला। OTP साझा न करें।'}
+};
+var PR={
+1:'URGENT: BESCOM power will be disconnected tonight at 9:30 PM. Update at http://bescom-kyc.xyz or call 9845012345.',
+2:'You won Rs 4999 PhonePe Cashback! Claim now: upi://pay?pa=reward99@okaxis&pn=Cashback%20Refund&am=4999',
+3:'E-Challan Alert: Traffic fine Rs 1000 due today. Pay via RTO-Parivahan-Update.apk immediately.',
+4:'Your SBI statement is ready. Visit https://onlinesbi.sbi or call 1800 1234.'
+};
+function setL(k,b){
+L=k;
+var a=document.querySelectorAll('.lbtn');
+for(var i=0;i<a.length;i++)a[i].className='lbtn';
+b.className='lbtn on';
+document.getElementById('t1').textContent=TX[k].t1;
+document.getElementById('t2').textContent=TX[k].t2;
+document.getElementById('t3').textContent=TX[k].t3;
+document.getElementById('t4').textContent=TX[k].t4;
+if(document.getElementById('inp').value.trim())runCheck();
+}
+function setP(n){document.getElementById('inp').value=PR[n];runCheck();}
+function doClear(){document.getElementById('inp').value='';document.getElementById('rc').style.display='none';}
+function doPaste(){
+navigator.clipboard.readText().then(function(s){document.getElementById('inp').value=s;runCheck();}).catch(function(){alert('Long-press the box and tap Paste');});
+}
+function readQR(e){
+var f=e.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(ev){
+var im=new Image();
+im.onload=function(){
+var c=document.getElementById('cv'),x=c.getContext('2d');
+c.width=im.width;c.height=im.height;x.drawImage(im,0,0);
+var d=x.getImageData(0,0,c.width,c.height);
+var q=jsQR(d.data,d.width,d.height);
+if(q&&q.data){document.getElementById('inp').value='[QR]: '+q.data;runCheck();}
+else{alert('No clear QR code found in image.');}
+};im.src=ev.target.result;
+};r.readAsDataURL(f);
+}
+function runCheck(){
+var raw=document.getElementById('inp').value.trim();
+if(!raw){alert('Paste a message or link first');return;}
+cnt++;localStorage.setItem('ks',cnt);document.getElementById('sc').textContent=cnt;
+var s=raw.toLowerCase(),sc=0,rs=[];
+if(s.indexOf('.apk')>-1){sc+=85;rs.push('Android .APK download trap detected.');}
+if(s.indexOf('upi://pay')>-1){sc+=50;rs.push('Contains a UPI payment request link (entering PIN deducts money).');}
+if(s.indexOf('cashback')>-1||s.indexOf('refund')>-1||s.indexOf('reward')>-1){sc+=45;rs.push('Fake cashback/refund lure.');}
+if(s.indexOf('http://')>-1){sc+=30;rs.push('Uses unsafe http:// link instead of https://.');}
+if(s.indexOf('.xyz')>-1||s.indexOf('.top')>-1||s.indexOf('.site')>-1){sc+=55;rs.push('Uses high-risk .xyz/.top/.site scam domain.');}
+if(s.indexOf('disconnect')>-1||s.indexOf('block')>-1||s.indexOf('kyc')>-1||s.indexOf('arrest')>-1||s.indexOf('urgent')>-1){sc+=35;rs.push('Uses urgency/fear tactic (KYC/block/disconnection).');}
+if(s.indexOf('9845')>-1||s.indexOf('call ')>-1){sc+=20;rs.push('Asks you to call an unverified number.');}
+if(sc>100)sc=100;
+if(rs.length===0)rs.push('No obvious scam links, APKs, or UPI traps detected.');
+var rc=document.getElementById('rc'),rt=document.getElementById('rt'),ra=document.getElementById('ra'),sos=document.getElementById('sos');
+rc.className='res '+(sc>=65?'bad':(sc>=30?'mid':'ok'));
+rt.textContent=sc>=65?TX[L].bad:(sc>=30?TX[L].mid:TX[L].ok);
+ra.textContent=sc>=65?TX[L].bada:(sc>=30?TX[L].mida:TX[L].oka);
+sos.style.display=sc>=65?'block':'none';
+document.getElementById('rp').textContent='Risk: '+sc+'/100';
+var h='';for(var i=0;i<rs.length;i++)h+='<li>'+rs[i]+'</li>';
+document.getElementById('rl').innerHTML=h;
+rc.style.display='block';
+rep='⚠️ KavachAI Alert (Risk '+sc+'/100): Do NOT click links or enter UPI PIN for: '+raw.slice(0,120);
+}
+function goWA(){window.open('https://whatsapp.com');}
+</script>
+</body>
+</html>
